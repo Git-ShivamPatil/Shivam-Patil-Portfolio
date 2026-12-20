@@ -135,12 +135,14 @@ export function credentialsJsonLd(
 }
 
 /**
- * The WebSite entity, carrying a SearchAction.
+ * The WebSite entity.
  *
- * The SearchAction is what lets Google render a search box directly in the
- * result for this domain. It points at /search, which is a real route that
- * accepts `?q=` — a SearchAction pointing at a URL that does not handle the
- * parameter is worse than none, because it renders a box that returns nothing.
+ * This used to carry a SearchAction pointing at /search, to ask Google for a
+ * sitelinks search box. It was removed because /search sets `noindex`
+ * deliberately (app/search/page.tsx): a search box that sends Google to a page
+ * it is told not to index is two signals contradicting each other. If /search
+ * is ever made indexable, restore the action here and flip the test in
+ * tests/p26-seo.test.ts that guards this.
  */
 export function webSiteJsonLd(): JsonLd {
   return {
@@ -151,14 +153,6 @@ export function webSiteJsonLd(): JsonLd {
     name: `${person.name} — ${person.jobTitle}`,
     publisher: { "@id": PERSON_ID },
     inLanguage: "en",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 
