@@ -28,9 +28,17 @@ import { siteUrl } from "../lib/seo/site";
  */
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const [projects, blogPosts] = await Promise.all([
+  const [projects, projectDates, blogPosts] = await Promise.all([
     getProjects(),
+    readOrFallback(
+      "sitemap/projectDates",
+      () =>
+        prisma.project.findMany({
+          where: { published: true },
+          select: { slug: true, updatedAt: true },
+        }),
+      [] as { slug: string; updatedAt: Date }[],
+    ),
     readOrFallback(
       "sitemap/blogPosts",
       () =>
@@ -42,9 +50,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ]);
 
+  // No lastModified on static routes. Stamping them with the request time told
+  // a crawler every page changed on every request, which is the same mistake
+  // the blog entries below avoid. Omitting it is honest; a fabricated date is not.
   const staticEntries: MetadataRoute.Sitemap = indexableRoutes().map((route) => ({
     url: `${siteUrl}${route.href === "/" ? "" : route.href}`,
-    lastModified: now,
     changeFrequency: route.changeFrequency ?? "monthly",
     // 0.6 rather than the old blanket 0.7: the registry gives the pages that
     // matter an explicit higher number, so the default is what is left over.
@@ -53,9 +63,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Case studies sit just under /projects (0.95). They are the deepest content
   // on the site and the pages most likely to answer a specific technical query.
+  // Each case study's own updatedAt, for the same reason as the blog entries.
+  const projectUpdated = new Map(projectDates.map((row) => [row.slug, row.updatedAt]));
   const projectEntries: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${siteUrl}/projects/${project.slug}`,
-    lastModified: now,
+    lastModified: projectUpdated.get(project.slug),
     changeFrequency: "monthly",
     priority: 0.85,
   }));
