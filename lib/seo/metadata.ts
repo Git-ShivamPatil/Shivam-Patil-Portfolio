@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { siteUrl, person } from "./site";
 
+/** The site-wide preview, served by app/opengraph-image.tsx at /opengraph-image. */
+const SITE_OG_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: `${person.name} — ${person.jobTitle}`,
+};
+
 /**
  * One helper that builds a route's `Metadata`, so every page gets the same set
  * of tags instead of each remembering a different subset.
@@ -57,6 +65,11 @@ export function pageMetadata({
   noIndex?: boolean;
   images?: { url: string; width?: number; height?: number; alt?: string }[];
 }): Metadata {
+  // Every page gets a preview image. Next's file-based opengraph-image only
+  // applies to the segment it sits in, so without this every inner page shared
+  // with no image at all. Pages with their own generated image (case studies,
+  // blog posts) pass `images` explicitly and override this default.
+  const ogImages = images ?? [SITE_OG_IMAGE];
   if (process.env.NODE_ENV === "development") {
     if (description.length < 70 || description.length > 160) {
       console.warn(
@@ -85,13 +98,13 @@ export function pageMetadata({
       title: ogTitle ?? title,
       description: ogDescription ?? description,
       locale: "en_US",
-      ...(images ? { images } : {}),
+      images: ogImages,
     },
     twitter: {
       card: "summary_large_image",
       title: ogTitle ?? title,
       description: ogDescription ?? description,
-      ...(images ? { images: images.map((image) => image.url) } : {}),
+      images: ogImages.map((image) => image.url),
     },
   };
 }

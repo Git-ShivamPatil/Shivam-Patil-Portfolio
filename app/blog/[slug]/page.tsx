@@ -53,6 +53,14 @@ export async function generateMetadata({
   return pageMetadata({
     title: post.title,
     description: post.excerpt,
+    images: [
+      {
+        url: `/blog/${post.slug}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: post.title,
+      },
+    ],
     path: `/blog/${post.slug}`,
     type: "article",
   });
