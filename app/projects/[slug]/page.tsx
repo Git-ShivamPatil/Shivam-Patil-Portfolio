@@ -32,6 +32,14 @@ export async function generateMetadata({
   if (!project) return { title: "Project" };
   return pageMetadata({
     title: project.title,
+    images: [
+      {
+        url: `/projects/${project.slug}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: project.title,
+      },
+    ],
     // The summary is written as prose for the page, so it is not guaranteed to
     // land in the 70-160 band a description wants. Padding it with the category
     // and the stack is not filler: those are the words someone would actually
