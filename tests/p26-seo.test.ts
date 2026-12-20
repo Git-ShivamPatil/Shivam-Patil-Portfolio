@@ -307,12 +307,12 @@ describe("structured data", () => {
     expect(String(occupation.skills)).toContain("Rust");
   });
 
-  it("points the SearchAction at a route that handles the parameter", () => {
-    const action = webSiteJsonLd().potentialAction as Record<string, unknown>;
-    const target = action.target as Record<string, unknown>;
-    // A SearchAction pointing somewhere that ignores `?q=` renders a search box
-    // in the result that returns nothing, which is worse than none.
-    expect(String(target.urlTemplate)).toContain("/search?q={search_term_string}");
+  it("does not advertise a SearchAction, because /search is noindex", () => {
+    // A search box pointing at a page the site tells crawlers not to index is
+    // the two signals contradicting each other. Keep them in agreement.
+    expect(webSiteJsonLd()).not.toHaveProperty("potentialAction");
+    const searchPage = readFileSync(join(__dirname, "..", "app", "search", "page.tsx"), "utf8");
+    expect(searchPage).toMatch(/robots:\s*\{\s*index:\s*false/);
   });
 
   it("prepends Home to every breadcrumb trail exactly once", () => {
