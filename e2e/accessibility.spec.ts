@@ -25,6 +25,9 @@ const ROUTES = [
   "/contact",
   "/reach-out",
   "/ask",
+  // P29. The most interactive page on the site, and the one most likely to be
+  // opened by someone checking the work: scanned in both themes like the rest.
+  "/projects/aihacathon",
 ];
 
 /**

@@ -90,6 +90,26 @@ const DATA_ORIGINS = ["https://cdn.jsdelivr.net"];
  */
 const DATA_EXTENSION_ORIGINS = ["https://extensions.duckdb.org"];
 
+/**
+ * P29 — the live flash-sale backend the /projects/aihacathon page calls.
+ *
+ * The page's race, order journey and health panel call that backend from the
+ * browser, on purpose: the backend needs always-on workers and databases, so
+ * it runs on its own server, and calling it directly keeps every one of its
+ * requests out of this site's functions and free-tier limits. One named
+ * origin, derived from the same variable the page reads, so the two cannot
+ * drift: change NEXT_PUBLIC_BLINKUT_API and the policy follows at build time.
+ * The backend's API uses bearer tokens it issued itself, not this site's
+ * cookies, so nothing of a visitor's session can travel there.
+ */
+export function demoApiOrigin(raw = process.env.NEXT_PUBLIC_BLINKUT_API): string {
+  try {
+    return new URL(raw || "https://blinkut.shivamsfolio.com").origin;
+  } catch {
+    return "https://blinkut.shivamsfolio.com";
+  }
+}
+
 const MODEL_ORIGINS = [
   // The MLC model repository and its CDN.
   "https://huggingface.co",
@@ -172,6 +192,7 @@ export function contentSecurityPolicy(mode: PolicyMode = currentMode()): string 
       ...MODEL_ORIGINS,
       ...DATA_ORIGINS,
       ...DATA_EXTENSION_ORIGINS,
+      demoApiOrigin(),
       ...(isProduction ? [] : ["ws:", "http://localhost:*"]),
     ],
 

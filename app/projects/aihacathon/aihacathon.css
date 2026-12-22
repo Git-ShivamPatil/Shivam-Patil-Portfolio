@@ -1,0 +1,654 @@
+/* =========================================================================
+   AI OPEN HACKATHON PROJECT PAGE (/projects/aihacathon) — P29
+
+   Every colour below is a theme token, so the light and dark palettes need no
+   second set of rules. The palette is monochrome, so the race tells outcomes
+   apart by FORM rather than hue — a filled square got a unit, a hollow one was
+   told "sold out", a striped one is waiting in the queue — which also means it
+   reads the same for every kind of colour vision.
+
+   Laid out for the 626px column (--content-w): side panels stack under their
+   drawings instead of beside them.
+   ========================================================================= */
+
+.ah-page code {
+  font-family: var(--font-code);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.ah-hero-figures {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ah-hero-figures li {
+  color: var(--prose-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ah-hero-figures strong {
+  display: inline-block;
+  min-width: 64px;
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+/* `.page-hero > p` (globals.css) sets the lede's measure and margins on every
+   paragraph of the hero, so this one needs the extra class to keep its gap. */
+.page-hero > p.ah-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 24px 0 0;
+  font-size: 13px;
+}
+.ah-links a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ah-section .section-heading {
+  margin-bottom: 20px;
+}
+.ah-section .section-heading p {
+  color: var(--prose-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---------- shared pieces ---------- */
+
+.ah-panel {
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 18px;
+}
+.ah-panel + .ah-panel {
+  margin-top: 14px;
+}
+.ah-panel p {
+  color: var(--prose-soft);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+.ah-button {
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  cursor: pointer;
+  font: 600 12px/1 var(--font-app);
+  padding: 10px 16px;
+  transition: opacity 0.15s ease;
+}
+.ah-button:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+.ah-button:focus-visible,
+.ah-tabs button:focus-visible,
+.ah-arch-pick button:focus-visible,
+.ah-choice input:focus-visible + span {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.ah-button-quiet {
+  background: transparent;
+  color: var(--fg);
+}
+.ah-note {
+  border-left: 2px solid var(--fg);
+  padding-left: 10px;
+}
+.ah-source,
+.ah-api {
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  margin: 10px 0 0 !important;
+}
+
+.ah-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.ah-figures > div {
+  border: 1px solid var(--surface-line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 10px 12px;
+}
+.ah-figures dt {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ah-figures dd {
+  margin: 6px 0 0;
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.ah-figures dd small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* A figure that must be zero, and is: drawn heavier rather than greener. */
+.ah-figures > div[data-good] {
+  border-color: var(--fg);
+}
+.ah-figures-small dd {
+  font-size: 17px;
+}
+.ah-figures-stack {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.ah-figures-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+/* ---------- the race ---------- */
+
+.ah-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 18px;
+  margin-bottom: 16px;
+}
+.ah-controls fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ah-controls legend {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.ah-choice {
+  display: inline-block;
+  margin-right: 4px;
+}
+.ah-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ah-choice span {
+  display: inline-block;
+  border: 1px solid var(--surface-line);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 6px 11px;
+}
+.ah-choice input:checked + span {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+.ah-choice input:disabled + span {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.ah-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--prose-soft);
+  font-size: 12px;
+}
+
+.ah-arena {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9px, 1fr));
+  gap: 3px;
+}
+.ah-arena i,
+.ah-legend i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--surface-line);
+}
+.ah-arena i[data-o="pending"] {
+  background: var(--line);
+  animation: ah-pulse 1.1s ease-in-out infinite;
+}
+.ah-arena i[data-o="won"],
+.ah-legend i[data-o="won"] {
+  background: var(--fg);
+}
+.ah-arena i[data-o="sold-out"],
+.ah-legend i[data-o="sold-out"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.ah-arena i[data-o="queued"],
+.ah-legend i[data-o="queued"] {
+  background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 4px);
+}
+.ah-arena i[data-o="shed"],
+.ah-arena i[data-o="error"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--fg);
+  opacity: 0.6;
+}
+.ah-legend i[data-o="pending"] {
+  background: var(--line);
+}
+@keyframes ah-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.ah-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ah-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ah-legend i {
+  width: 10px;
+}
+.ah-result > p:first-child {
+  margin-top: 12px;
+}
+
+/* ---------- the order journey ---------- */
+
+.ah-journey-head h3,
+.ah-arch-detail h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.ah-journey-head p {
+  margin-bottom: 12px;
+}
+.ah-timeline {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--surface-line);
+}
+.ah-timeline li {
+  display: grid;
+  grid-template-columns: 70px 92px 1fr;
+  gap: 10px;
+  padding: 8px 0 8px 14px;
+  position: relative;
+  font-size: 12px;
+}
+.ah-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 13px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.ah-timeline li[data-service="outbox relay"]::before {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+.ah-t {
+  color: var(--fg);
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+}
+.ah-svc {
+  color: var(--muted);
+}
+.ah-step strong {
+  display: block;
+  font-weight: 600;
+}
+.ah-step small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ---------- architecture ---------- */
+
+.ah-arch-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ah-arch-svg line {
+  stroke: var(--surface-line);
+  stroke-width: 1.5;
+}
+.ah-arch-svg line[data-on] {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+.ah-node {
+  cursor: pointer;
+}
+.ah-node rect {
+  fill: var(--bg);
+  stroke: var(--surface-line);
+  stroke-width: 1.5;
+}
+.ah-node[data-kind="store"] rect {
+  stroke-dasharray: 5 3;
+}
+.ah-node[data-linked] rect {
+  stroke: var(--muted);
+}
+.ah-node[data-selected] rect {
+  fill: var(--fg);
+  stroke: var(--fg);
+}
+.ah-node-label {
+  fill: var(--fg);
+  font: 600 13px var(--font-app);
+}
+.ah-node-sub {
+  fill: var(--muted);
+  font: 400 9.5px var(--font-app);
+}
+.ah-node[data-selected] .ah-node-label,
+.ah-node[data-selected] .ah-node-sub {
+  fill: var(--bg);
+}
+.ah-arch-side {
+  margin-top: 14px;
+}
+.ah-arch-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.ah-arch-pick button,
+.ah-tabs button {
+  border: 1px solid var(--surface-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  font: 500 11.5px var(--font-app);
+  padding: 6px 11px;
+}
+.ah-arch-pick button[aria-pressed="true"],
+.ah-tabs button[aria-selected="true"] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+.ah-arch-detail h3 small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 6px;
+}
+.ah-arch-detail dl {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 8px 12px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ah-arch-detail dt {
+  color: var(--muted);
+}
+.ah-arch-detail dd {
+  margin: 0;
+  color: var(--prose-soft);
+}
+
+/* ---------- drills ---------- */
+
+.ah-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ah-sparks {
+  display: grid;
+  gap: 12px;
+}
+.ah-spark {
+  margin: 0;
+  position: relative;
+}
+.ah-spark figcaption {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.ah-spark-value {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.ah-spark svg {
+  display: block;
+  width: 100%;
+  height: 64px;
+  border-bottom: 1px solid var(--surface-line);
+}
+.ah-spark path {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+.ah-outage {
+  fill: var(--surface-line);
+}
+.ah-playhead {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+.ah-spark-peak {
+  color: var(--muted);
+  font-size: 10px;
+}
+.ah-drill-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.ah-legend-outage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ah-legend-outage i {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  background: var(--surface-line);
+}
+.ah-checks {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.ah-checks li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 6px;
+}
+.ah-checks small {
+  display: block;
+  color: var(--muted);
+}
+
+/* ---------- festival ---------- */
+
+.ah-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ah-map circle {
+  fill: var(--fg);
+  transition: r 0.2s ease;
+}
+.ah-festival-side {
+  margin-top: 6px;
+}
+.ah-festival-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 14px;
+}
+.ah-scrub {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ah-scrub input {
+  width: 200px;
+  accent-color: var(--fg);
+}
+
+/* ---------- live health ---------- */
+
+.ah-health-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 4px;
+}
+.ah-health-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-line);
+}
+.ah-health-status[data-live] i {
+  background: var(--fg);
+  animation: ah-pulse 2s ease-in-out infinite;
+}
+.ah-gameday {
+  color: var(--prose-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin: 14px 0 0;
+}
+.ah-gameday a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- what broke, limits ---------- */
+
+.ah-table-wrap {
+  overflow-x: auto;
+}
+.ah-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.ah-table th,
+.ah-table td {
+  border-bottom: 1px solid var(--surface-line);
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.ah-table th {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ah-table td:last-child {
+  color: var(--fg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ah-limits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--prose-soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ah-stack {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin: 18px 0 0;
+}
+
+@media (max-width: 560px) {
+  .ah-timeline li {
+    grid-template-columns: 64px 1fr;
+  }
+  .ah-svc {
+    display: none;
+  }
+  .ah-arch-detail dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-arena i[data-o="pending"],
+  .ah-health-status[data-live] i {
+    animation: none;
+  }
+  .ah-map circle {
+    transition: none;
+  }
+}

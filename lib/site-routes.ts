@@ -233,6 +233,17 @@ export const SITE_ROUTES: SiteRoute[] = [
     changeFrequency: "monthly",
   },
   {
+    href: "/projects/aihacathon",
+    label: "Run a flash sale",
+    blurb: "Race hundreds of buyers for a few units. Nothing oversells.",
+    technicalLabel: "AI Open hackathon · distributed backend",
+    group: "proof",
+    // P29. A case study that is also a live system, so it sits with the
+    // case studies rather than with the smaller demos below.
+    priority: 0.85,
+    changeFrequency: "weekly",
+  },
+  {
     href: "/ask",
     label: "Ask me anything",
     blurb: "Ask a question; it answers by quoting this site.",

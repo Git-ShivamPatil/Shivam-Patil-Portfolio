@@ -235,7 +235,7 @@ export function CommandPalette() {
           aria-expanded="true"
           aria-controls="palette-results"
           aria-activedescendant={
-            results[activeIndex] ? `palette-${results[active].item.id}` : undefined
+            results[activeIndex] ? `palette-${results[activeIndex].item.id}` : undefined
           }
           autoComplete="off"
           spellCheck={false}

@@ -89,8 +89,11 @@ test.describe("getting off the homepage", () => {
       .getByRole("link")
       .allTextContents();
 
+    // "Résumé" joined the bar when the résumé moved into the top bar; this list
+    // was not updated with it, so main's E2E failed on it from then on.
     expect(labels.map((text) => text.trim())).toEqual([
       "About me",
+      "Résumé",
       "Projects",
       "What I know",
       "Send me a message",
