@@ -99,6 +99,9 @@ describe("the content security policy", () => {
       // is an extension, so without this the console shows a CSP violation and
       // the page shows nothing at all.
       "https://extensions.duckdb.org",
+      // P29 — the live flash-sale backend /projects/aihacathon calls from the
+      // browser. One origin, the default of NEXT_PUBLIC_BLINKUT_API.
+      "https://blinkut.shivamsfolio.com",
     ]);
     expect(connectSrc.filter((origin) => !allowed.has(origin))).toEqual([]);
   });

@@ -70,6 +70,17 @@ const nextConfig: NextConfig = {
         destination: "/Shivam-Patil-SDE-Resume.pdf",
         permanent: true,
       },
+      {
+        /**
+         * P29. The project page lives at /projects/aihacathon, the name chosen
+         * for it. The dictionary spelling is what most people will type after
+         * hearing "AI hackathon", so it arrives at the same page instead of
+         * at the [slug] route's not-found.
+         */
+        source: "/projects/aihackathon",
+        destination: "/projects/aihacathon",
+        permanent: true,
+      },
     ];
   },
 

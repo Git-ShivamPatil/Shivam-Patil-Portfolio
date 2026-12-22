@@ -3173,3 +3173,38 @@ P27 itself is shipped; everything below is what it did _not_ close.
    deliberate — everything on this site is free — but the columns exist.
 6. §47 items 3–5 (twelve golden queries, `toLocaleString` on /reliability, no
    subword information in the embedding) are all unchanged.
+
+## 58. P29 — the AI Open hackathon project page (`/projects/aihacathon`)
+
+A case study that is also a live system. Blinkut is the flash-sale backend built
+for AccioJob's India AI Open (repo: `Git-ShivamPatil/blinkut-flash-sale`); this
+page puts it in front of a reader.
+
+- **Where things are.** `app/projects/aihacathon/` (server page + CSS),
+  `components/aihacathon/` (five code-split islands: the live race and order
+  journey, the architecture explorer, the drill replays, the festival map, the
+  live health panel), `lib/aihacathon/` (the pure rules, tested in
+  `tests/p29-aihacathon.test.ts`), `public/aihacathon/` (recorded data),
+  `e2e/aihacathon.spec.ts`.
+- **The backend is NOT on Vercel and must not be proxied through it.** It needs
+  Postgres, Redis, Redpanda and always-on workers, so it runs on its own server;
+  the browser calls it directly. Routing it through this project would also put
+  grader load tests on this site's free-tier limits, and a Hobby project over
+  its limits is paused.
+- **One variable, two consumers.** `NEXT_PUBLIC_BLINKUT_API` (default
+  `https://blinkut.shivamsfolio.com`) is the page's API base _and_, through
+  `demoApiOrigin()` in `lib/security/headers.ts`, the one origin added to
+  `connect-src`. Change it in Vercel and redeploy; the CSP follows. The backend
+  allows this site's origins (and `*.vercel.app` previews) with CORS through its
+  own `CORS_ORIGINS`.
+- **Live where possible, recorded and labelled where not.** The race, the order
+  journey and the health panel are live; when the backend is unreachable each
+  says so and replays `public/aihacathon/recorded.json`. The drills and the
+  festival are always recorded data. Every file there is produced by
+  `scripts/tools/export_showcase.py` in the backend repo, and the unit tests
+  check the data agrees with the page's copy (seven passing checks per drill, a
+  festival that never sells past a store's stock, a race with 0 oversold).
+- **E2E blocks the backend on purpose**, so CI never depends on another server
+  and the offline path, the one a visitor sees during an outage, is the one
+  pinned. The page is also in `accessibility.spec.ts` (both themes, clean).
+- `/projects/aihackathon` (dictionary spelling) 308s to the page.
